@@ -3,16 +3,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chanhodoogaza/exam-radio-guard/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/chanhodoogaza/exam-radio-guard?color=D97757&label=release"></a>
+  <a href="https://github.com/chanhodoogaza/Exam_AI_Detection/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/chanhodoogaza/Exam_AI_Detection?color=D97757&label=release"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-4F8A5B">
   <img alt="No INTERNET permission" src="https://img.shields.io/badge/INTERNET%20%EA%B6%8C%ED%95%9C-%EC%97%86%EC%9D%8C-3D3935">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-B95A3A"></a>
 </p>
 
 <p align="center">
-  <b><a href="https://chanhodoogaza.github.io/exam-radio-guard/">📥 다운로드 페이지</a></b>
+  <b><a href="https://chanhodoogaza.github.io/Exam_AI_Detection/">📥 다운로드 페이지</a></b>
   &nbsp;·&nbsp;
-  <a href="https://github.com/chanhodoogaza/exam-radio-guard/releases/latest/download/exam-radio-guard.apk">APK 바로 받기</a>
+  <a href="https://github.com/chanhodoogaza/Exam_AI_Detection/releases/latest/download/exam-radio-guard.apk">APK 바로 받기</a>
   &nbsp;·&nbsp;
   <a href="README.en.md">English</a>
 </p>
@@ -27,7 +27,7 @@
 - **인터넷 권한 없음** — 앱이 어떤 데이터도 밖으로 보낼 수 없습니다.
 - **특정 제품이 아니라 전파 자체를 봅니다** — AI 안경뿐 아니라 숨긴 폰, 핫스팟, 와이파이 카메라, 스마트워치까지.
 
-## 왜 만들었나
+## 제작 이유
 
 AI 안경은 촬영할 때 표시등이 켜지지만, 스티커 한 장으로 가려진다는 보도가 나왔습니다. 단춧구멍만 한 카메라는 눈으로 찾기 더 어렵습니다.
 하지만 이런 기기가 **실시간으로 무언가를 주고받으려면 대부분 전파를 냅니다.** 감독관 손에는 이미 그 전파를 들을 수 있는 폰이 있습니다.
@@ -40,7 +40,7 @@ AI 안경은 촬영할 때 표시등이 켜지지만, 스티커 한 장으로 �
 
 <sub>스크린샷의 와이파이 이름과 기기 ID는 개인정보 보호를 위해 가렸습니다.</sub>
 
-## 어떻게 동작하나
+## 동작 원리
 
 ```mermaid
 flowchart LR
@@ -79,11 +79,11 @@ flowchart LR
 
 > 이 앱은 감독관의 판단을 돕는 **보조 도구**입니다. 신호만으로 부정행위를 단정하지 말고, 반드시 눈으로 확인하세요.
 
-실제 기기로 시험한 결과를 [탐지 결과 제보](https://github.com/chanhodoogaza/exam-radio-guard/issues/new?template=detection_report.yml)로 보내 주시면 위 표를 실측 데이터로 채워 가겠습니다.
+실제 기기로 시험한 결과를 [탐지 결과 제보](https://github.com/chanhodoogaza/Exam_AI_Detection/issues/new?template=detection_report.yml)로 보내 주시면 위 표를 실측 데이터로 채워 가겠습니다.
 
 ## 설치
 
-**[다운로드 페이지](https://chanhodoogaza.github.io/exam-radio-guard/)** 에서 APK를 받아 설치하세요. Android 8.0 이상에서 동작합니다.
+**[다운로드 페이지](https://chanhodoogaza.github.io/Exam_AI_Detection/)** 에서 APK를 받아 설치하세요. Android 8.0 이상에서 동작합니다.
 
 - Play 스토어에 등록되지 않은 앱이라 **"Play 프로텍트에서 차단됨"** 이 뜰 수 있습니다. Play 스토어 → 프로필 → Play 프로텍트 → 톱니바퀴 → "Play 프로텍트로 앱 검사"를 잠시 끄고 설치한 뒤 **바로 다시 켜 주세요.**
 - 개발자 옵션의 **"Wi-Fi 검색 제한"** 을 끄면 와이파이를 더 자주 확인할 수 있습니다.
@@ -115,8 +115,8 @@ flowchart LR
 JDK 17과 Android SDK(platform 35, build-tools 35)가 필요합니다.
 
 ```bash
-git clone https://github.com/chanhodoogaza/exam-radio-guard.git
-cd exam-radio-guard
+git clone https://github.com/chanhodoogaza/Exam_AI_Detection.git
+cd Exam_AI_Detection
 ./gradlew :app:assembleDebug
 ```
 

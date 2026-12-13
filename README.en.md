@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <b><a href="https://chanhodoogaza.github.io/exam-radio-guard/">📥 Download page</a></b>
+  <b><a href="https://chanhodoogaza.github.io/Exam_AI_Detection/">📥 Download page</a></b>
   &nbsp;·&nbsp;
-  <a href="https://github.com/chanhodoogaza/exam-radio-guard/releases/latest/download/exam-radio-guard.apk">Direct APK</a>
+  <a href="https://github.com/chanhodoogaza/Exam_AI_Detection/releases/latest/download/exam-radio-guard.apk">Direct APK</a>
   &nbsp;·&nbsp;
   <a href="README.md">한국어</a>
 </p>
@@ -47,7 +47,7 @@ A stock phone can only hear what devices **broadcast** (BLE advertisements, Wi-F
 
 > This is an **aid** for the invigilator. Never conclude cheating from radio signals alone — always confirm visually.
 
-Please share real-device results via a [detection report](https://github.com/chanhodoogaza/exam-radio-guard/issues/new?template=detection_report.yml).
+Please share real-device results via a [detection report](https://github.com/chanhodoogaza/Exam_AI_Detection/issues/new?template=detection_report.yml).
 
 ## Build
 

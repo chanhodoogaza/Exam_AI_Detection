@@ -4,7 +4,7 @@
 
 보안 문제는 **공개 이슈로 올리지 말고** GitHub의 비공개 제보 기능을 써 주세요.
 
-👉 [Security → Report a vulnerability](https://github.com/chanhodoogaza/exam-radio-guard/security/advisories/new)
+👉 [Security → Report a vulnerability](https://github.com/chanhodoogaza/Exam_AI_Detection/security/advisories/new)
 
 받은 제보는 확인 후 가능한 한 빨리 답하고, 수정 버전과 함께 공개합니다.
 

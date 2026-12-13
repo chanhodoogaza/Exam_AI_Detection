@@ -4,7 +4,7 @@
 
 ## 실측 결과 제보
 
-[탐지 결과 제보](https://github.com/chanhodoogaza/exam-radio-guard/issues/new?template=detection_report.yml) 양식을 써 주세요.
+[탐지 결과 제보](https://github.com/chanhodoogaza/Exam_AI_Detection/issues/new?template=detection_report.yml) 양식을 써 주세요.
 
 1. 시험할 기기를 끈 상태에서 [준비] 탭 → 기준선 60초
 2. 기기를 켜고 [감시] 탭에서 잡히는지, 몇 초 걸리는지 확인
