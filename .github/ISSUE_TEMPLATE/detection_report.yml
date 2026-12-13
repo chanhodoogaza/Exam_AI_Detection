@@ -1,0 +1,52 @@
+name: 탐지 결과 제보
+description: 실제 기기로 시험해 본 결과를 알려 주세요. 잡는 것·못 잡는 것 표를 실측으로 채웁니다.
+title: "[실측] 기기 종류: "
+labels: ["field-test"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        감사합니다! **와이파이 이름, MAC 주소, 사람 이름 같은 개인정보는 꼭 가려 주세요.** 스크린샷도 마찬가지입니다.
+  - type: input
+    id: device
+    attributes:
+      label: 시험한 기기
+      description: 제품 종류와 모델 (예 — AI 안경 ○○ 2세대, 갤럭시 워치 6)
+    validations:
+      required: true
+  - type: dropdown
+    id: state
+    attributes:
+      label: 기기 상태
+      options:
+        - 혼자 켜져 있음 (짝이 되는 폰 없음)
+        - 폰과 블루투스로 연결된 상태
+        - 핫스팟·와이파이에 연결된 상태
+        - 기타 (아래에 설명)
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: 앱 결과
+      options:
+        - 경고로 잡힘
+        - 주의로 잡힘
+        - 신호 목록에는 보였지만 의심으로 분류되지 않음
+        - 전혀 보이지 않음
+    validations:
+      required: true
+  - type: input
+    id: rssi
+    attributes:
+      label: 거리별 세기 (dBm)
+      description: 예 — 1m -48 / 3m -63 / 6m -74
+  - type: input
+    id: phone
+    attributes:
+      label: 감독관 폰 기종과 안드로이드 버전
+  - type: textarea
+    id: notes
+    attributes:
+      label: 메모
+      description: 몇 번 시도했는지, 처음 잡힐 때까지 걸린 시간 등

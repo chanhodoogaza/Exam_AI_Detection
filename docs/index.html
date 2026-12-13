@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>전파 감독 — 시험장 감독관용 전파 감시 앱 다운로드</title>
+  <meta name="description" content="폰 한 대로 시험장의 숨긴 휴대폰·핫스팟·와이파이 카메라·AI 안경 신호를 찾는 수신 전용 안드로이드 앱. 무료 오픈소스.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="전파 감독 — 시험장 감독관용 전파 감시 앱 다운로드">
+  <meta property="og:description" content="폰 한 대로 시험장의 숨긴 휴대폰·핫스팟·와이파이 카메라·AI 안경 신호를 찾는 수신 전용 안드로이드 앱. 무료 오픈소스.">
+  <meta property="og:url" content="https://chanhodoogaza.github.io/exam-radio-guard/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/chanhodoogaza/exam-radio-guard/main/docs/assets/banner.png">
+  <meta property="og:image:alt" content="전파 감독 앱 아이콘과 감시·신호 화면">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: #1f1e1d;
+      font-family: -apple-system, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 1rem;
+      line-height: 1.7;
+      letter-spacing: -.015em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+    .column { width: min(760px, calc(100% - 40px)); margin-inline: auto; }
+    a { color: #884129; text-underline-offset: .2em; }
+    a:focus-visible { outline: 3px solid #71351f; outline-offset: 5px; }
+    .hero { overflow: hidden; background: #faf7f2; border-bottom: 1px solid #e7dfd5; }
+    .hero-inner { padding-top: 38px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { width: 54px; height: 54px; }
+    h1 { font-size: clamp(2.5rem, 8vw, 3.75rem); line-height: 1.15; letter-spacing: -.075em; }
+    .subtitle { max-width: 17em; margin: 20px 0 26px; font-size: clamp(1.35rem, 4.7vw, 1.72rem); font-weight: 550; line-height: 1.48; letter-spacing: -.04em; text-wrap: pretty; }
+    .download { display: inline-flex; width: 100%; min-height: 56px; padding: 12px 26px; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; color: white; background: #ac5032; font-size: 1.18rem; font-weight: 700; text-decoration: none; }
+    .download:hover { background: #944228; }
+    .download svg { width: 22px; height: 22px; flex: none; }
+    .version, .values { color: #665b53; font-size: .875rem; }
+    .version { margin-top: 9px; }
+    .values { margin-top: 17px; font-weight: 600; }
+    .values span { display: inline-block; }
+    .stage { position: relative; isolation: isolate; display: grid; place-items: center; padding: 29px 0; }
+    .radar { position: absolute; z-index: -1; width: 520px; height: 520px; pointer-events: none; }
+    .phone { display: block; width: 100%; height: auto; background: white; border: 4px solid #3d3935; border-radius: 22px; box-shadow: 0 12px 22px -13px #4d382e66; }
+    .stage .phone { width: min(158px, 100%); transform: rotate(3deg); }
+    section { padding-block: 38px; border-bottom: 1px solid #e7dfd5; }
+    h2 { margin-bottom: 23px; font-size: clamp(1.55rem, 5vw, 2rem); line-height: 1.25; letter-spacing: -.055em; }
+    .steps { list-style: none; padding: 0; counter-reset: step; }
+    .steps li { position: relative; counter-increment: step; padding-left: 41px; }
+    .steps li + li { margin-top: 21px; }
+    .steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: .2em; color: #95482d; font-size: .87rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .steps li p { margin-top: 4px; color: #554d46; }
+    .steps strong { font-weight: 700; }
+    .examples { display: flex; justify-content: center; align-items: flex-start; gap: clamp(12px, 5vw, 44px); margin: 25px 0 18px; padding: 25px 16px; background: #faf7f2; border: 1px solid #e7dfd5; border-radius: 16px; }
+    .examples .phone { width: min(41%, 202px); }
+    .tip, .note { font-size: .94rem; color: #584b40; background: #faf7f2; padding: 15px 18px; border-left: 3px solid #cd7856; }
+    .limits { display: grid; gap: 12px; }
+    .limits article { border: 1px solid #e7dfd5; border-radius: 14px; padding: 20px; }
+    h3 { font-size: 1.12rem; letter-spacing: -.035em; }
+    h3::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 9px 2px 0; border-radius: 50%; background: #4f8a5b; }
+    .limits article + article h3::before { background: #a79380; }
+    .limits ul { padding-left: 1.2em; margin-top: 10px; }
+    .limits li + li { margin-top: 7px; }
+    .limits li::marker { color: #948476; }
+    .note { margin-top: 14px; }
+    .privacy { padding-left: 1.2em; }
+    .privacy li + li { margin-top: 10px; }
+    .privacy li::marker { color: #ac6046; }
+    .hashes { margin-top: 15px; background: #faf7f2; border: 1px solid #e7dfd5; padding: 18px; border-radius: 12px; }
+    dt { font-size: .9rem; font-weight: 700; }
+    dd + dt { margin-top: 14px; }
+    code { font-family: monospace; font-size: .9rem; line-height: 1.65; overflow-wrap: anywhere; word-break: normal; letter-spacing: 0; }
+    footer { color: #665b53; padding-block: 24px 38px; font-size: .9rem; }
+    footer a { display: inline-block; padding-block: 5px; font-weight: 650; }
+    @media (max-width: 619px) {
+      .stage { clip-path: inset(0 -100vw); }
+    }
+    @media (min-width: 620px) {
+      .column { width: min(760px, calc(100% - 72px)); }
+      .hero-inner { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 26px; align-items: center; padding-block: 46px; }
+      .intro { position: relative; z-index: 1; }
+      .brand img { width: 62px; height: 62px; }
+      .download { width: auto; }
+      .stage { padding: 0; }
+      .stage .phone { width: min(204px, 100%); }
+      section { padding-block: 48px; }
+      .limits { grid-template-columns: 1fr 1fr; }
+      .examples { padding-block: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="hero-inner column">
+        <div class="intro">
+          <div class="brand"><img src="assets/icon.svg" alt="" width="54" height="54"><h1>전파 감독</h1></div>
+          <p class="subtitle">AI 안경·몰래카메라, 폰 한 대로 찾는 시험장 감독관 앱</p>
+          <a class="download" href="https://github.com/chanhodoogaza/exam-radio-guard/releases/latest/download/exam-radio-guard.apk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            APK 다운로드
+          </a>
+          <p class="version">v0.1.1 · 1.8 MB · Android 8.0 이상</p>
+          <p class="values"><span>수신 전용</span> · <span>인터넷 권한 없음</span> · <span>무료 오픈소스</span></p>
+        </div>
+        <div class="stage">
+          <svg class="radar" viewBox="0 0 520 520" fill="none" aria-hidden="true">
+            <g stroke="#ebd9cd"><circle cx="260" cy="260" r="85"/><circle cx="260" cy="260" r="127"/><circle cx="260" cy="260" r="169"/><circle cx="260" cy="260" r="211"/><circle cx="260" cy="260" r="253"/></g>
+            <g fill="#c48b72"><circle cx="102" cy="200" r="3"/><circle cx="440" cy="370" r="3"/></g>
+          </svg>
+          <img class="phone" src="assets/screen1.png" width="648" height="1286" alt="의심 신호 2개를 발견해 주의를 표시하는 감시 화면">
+        </div>
+      </div>
+    </header>
+    <div class="column">
+      <section aria-labelledby="install">
+        <h2 id="install">설치 방법</h2>
+        <ol class="steps" role="list">
+          <li><strong>위 버튼을 눌러 APK를 받습니다.</strong><p>브라우저가 "유해할 수 있는 파일"이라고 물으면 "다운로드"를 누르세요. 앱 스토어 밖에서 받는 모든 APK에 나오는 안내입니다.</p></li>
+          <li><strong>받은 파일을 열고 설치합니다.</strong><p>"출처를 알 수 없는 앱" 허용을 물으면, 지금 쓰는 브라우저에만 허용하세요. 설치가 끝나면 다시 꺼도 됩니다.</p></li>
+          <li><strong>"Play 프로텍트에서 차단됨"이 뜨면</strong><p>Play 스토어에 등록되지 않은 개인 개발 앱이라 나오는 경고입니다. Play 스토어 → 오른쪽 위 프로필 → Play 프로텍트 → 톱니바퀴 → "Play 프로텍트로 앱 검사"를 잠시 끄고 설치한 뒤, <strong>설치가 끝나면 바로 다시 켜 주세요.</strong></p></li>
+          <li><strong>처음 실행할 때 권한을 허용합니다.</strong><p>"근처 기기"와 "위치" 권한은 주변 신호를 읽는 데만 씁니다. 위치를 저장하거나 보내지 않습니다.</p></li>
+        </ol>
+      </section>
+      <section aria-labelledby="usage">
+        <h2 id="usage">처음 쓰는 법</h2>
+        <ol class="steps" role="list">
+          <li><strong>기준선 잡기</strong> — 학생이 들어오기 전 빈 교실에서 [준비] 탭 → 기준선 60초.</li>
+          <li><strong>감시</strong> — 시험 중 [감시] 탭을 켜 둡니다. 기준선에 없던 신호가 나타나면 "주의"나 "경고"로 바뀝니다.</li>
+          <li><strong>찾기</strong> — 의심 신호를 누르고 폰을 든 채 천천히 걸어 보세요. 숫자(dBm)가 0에 가까워질수록 가까이 있는 것입니다.</li>
+        </ol>
+        <div class="examples">
+          <img class="phone" src="assets/screen2.png" width="648" height="1286" loading="lazy" alt="주변 신호 이름과 dBm 세기를 보여 주는 신호 목록">
+          <img class="phone" src="assets/screen3.png" width="648" height="1286" loading="lazy" alt="감독관 메모, 보고서 공유 버튼, 시간순 사건 기록">
+        </div>
+        <p class="tip">팁: 설정 → 개발자 옵션 → "Wi-Fi 검색 제한"을 끄면 와이파이를 10초마다 새로 확인할 수 있습니다.</p>
+      </section>
+      <section aria-labelledby="limits">
+        <h2 id="limits">잡는 것과 못 잡는 것</h2>
+        <div class="limits">
+          <article><h3>잘 잡습니다</h3>
+            <ul><li>숨긴 아이폰 (블루투스 광고를 계속 내보냄)</li><li>핫스팟·와이파이로 영상을 보내는 단춧구멍 카메라</li><li>짝이 되는 폰 없이 혼자 켜져 있는 AI 안경</li></ul>
+          </article>
+          <article><h3>원리상 어렵습니다</h3>
+            <ul><li>전파 없이 SD카드에만 녹화하는 카메라</li><li>블루투스로 연결된 채 조용한 안드로이드 폰 + AI 안경</li><li>LTE·5G 통화와 데이터 통신</li></ul>
+          </article>
+        </div>
+        <p class="note">이 앱은 감독관의 판단을 돕는 보조 도구입니다. 신호만으로 부정행위를 단정하지 말고, 반드시 눈으로 확인하세요.</p>
+      </section>
+      <section aria-labelledby="privacy">
+        <h2 id="privacy">안전과 개인정보</h2>
+        <ul class="privacy">
+          <li><strong>수신 전용</strong> — 전파를 내보내거나 방해·차단하지 않습니다.</li>
+          <li><strong>인터넷 권한 없음</strong> — 앱이 어떤 데이터도 밖으로 보낼 수 없습니다.</li>
+          <li><strong>내용은 읽지 않음</strong> — 통신 내용은 보지 않고, 기기 주소는 해시로만 표시합니다.</li>
+          <li><strong>기록은 휘발성</strong> — 사건 기록은 앱을 끄면 사라집니다.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="verify">
+        <h2 id="verify">파일 확인 (선택)</h2>
+        <p>받은 파일이 원본인지 확인하려면 SHA-256 값을 비교하세요.</p>
+        <dl class="hashes">
+          <dt>APK SHA-256:</dt><dd><code>9429e7019c2ff48be60b8213094f379b7bfa4a33c174e2d3ea0e5695398565f9</code></dd>
+          <dt>서명 인증서 SHA-256:</dt><dd><code>92e90262349d5936ea428a2f725baafd9c599b2345e83507c2383d5a011ab452</code></dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+  <footer class="column">
+    <p>소스 코드: <a href="https://github.com/chanhodoogaza/exam-radio-guard">GitHub</a> · 모든 버전: <a href="https://github.com/chanhodoogaza/exam-radio-guard/releases">릴리스</a></p>
+    <p>GPL-3.0 오픈소스 · 광고·추적 없음</p>
+  </footer>
+</body>
+</html>
