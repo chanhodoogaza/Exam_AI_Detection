@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Exam Radio Guard — find AI glasses and hidden cameras in an exam room with one phone" width="100%">
+  <img src="docs/assets/banner.png" alt="Exam AI Detection — find AI glasses and hidden cameras in an exam room with one phone" width="100%">
 </p>
 
 <p align="center">
   <b><a href="https://chanhodoogaza.github.io/Exam_AI_Detection/">📥 Download page</a></b>
   &nbsp;·&nbsp;
-  <a href="https://github.com/chanhodoogaza/Exam_AI_Detection/releases/latest/download/exam-radio-guard.apk">Direct APK</a>
+  <a href="https://github.com/chanhodoogaza/Exam_AI_Detection/releases/latest/download/exam-ai-detection.apk">Direct APK</a>
   &nbsp;·&nbsp;
   <a href="README.md">한국어</a>
 </p>
 
 ---
 
-**Exam Radio Guard** (전파 감독) is an Android app that helps exam invigilators find hidden wireless devices with **a single smartphone**.
+**Exam AI Detection** (전파 감독) is an Android app that helps exam invigilators find hidden wireless devices with **a single smartphone**.
 After students hand in their phones, the app records a **baseline** of the empty room, flags any emitter that was not there before, and lets you **walk to the source** by signal strength.
 
 - **One phone, zero cost** — no extra hardware, no root, no server.

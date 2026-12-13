@@ -12,7 +12,7 @@
 <p align="center">
   <b><a href="https://chanhodoogaza.github.io/Exam_AI_Detection/">📥 다운로드 페이지</a></b>
   &nbsp;·&nbsp;
-  <a href="https://github.com/chanhodoogaza/Exam_AI_Detection/releases/latest/download/exam-radio-guard.apk">APK 바로 받기</a>
+  <a href="https://github.com/chanhodoogaza/Exam_AI_Detection/releases/latest/download/exam-ai-detection.apk">APK 바로 받기</a>
   &nbsp;·&nbsp;
   <a href="README.en.md">English</a>
 </p>
