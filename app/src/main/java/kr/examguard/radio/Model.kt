@@ -10,6 +10,7 @@ enum class Kind(val label: String, val phoneClass: Boolean = false) {
     PHONE("휴대폰", true),
     TETHER_SOURCE("휴대폰(핫스팟 제공)", true),
     HOTSPOT("핫스팟", true),
+    HOTSPOT_MAYBE("핫스팟 가능성"),
     GLASSES("스마트 안경 계열"),
     MIC_VIDEO("무선 마이크·영상 장비"),
     AUDIO("이어폰·오디오"),

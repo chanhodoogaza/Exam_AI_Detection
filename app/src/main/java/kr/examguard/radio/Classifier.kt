@@ -71,7 +71,10 @@ object Classifier {
     )
     private val applePriority = listOf(0x0E, 0x10, 0x0C, 0x0F, 0x0D, 0x05, 0x08, 0x07, 0x12, 0x09, 0x0A, 0x06, 0x02)
 
-    private val glassesCompanies = setOf(0x01AB, 0x058E, 0x0D53, 0x03C2) // Meta, Meta Technologies, Luxottica, Snap
+    // Meta, Meta Technologies, Luxottica, Snap, Vuzix, Even Realities (Bluetooth SIG company IDs).
+    private val glassesCompanies = setOf(0x01AB, 0x058E, 0x0D53, 0x03C2, 0x060C, 0x10F9)
+    // 16-bit service UUIDs registered to Meta, which its glasses advertise for pairing and its companion app.
+    private val glassesServices = setOf(0xFD5F, 0xFEB7, 0xFEB8)
 
     fun ble(e: Emitter, rec: ScanRecord?) {
         val mfg = rec?.manufacturerSpecificData
@@ -115,6 +118,7 @@ object Classifier {
                 0xFEF3 in svc -> { kind = Kind.PHONE; detail = "구글 Nearby (안드로이드 기기)" }
                 0xFD5A in svc || 0xFD59 in svc -> { kind = Kind.TRACKER; detail = "삼성 스마트태그" }
                 0xFEAA in svc -> { kind = Kind.BEACON; detail = "Eddystone 비콘" }
+                svc.any { it in glassesServices } -> { kind = Kind.GLASSES; detail = "스마트 안경 제조사 서비스 UUID" }
             }
         }
         if (kind == Kind.OTHER) {
@@ -125,9 +129,38 @@ object Classifier {
         e.fingerprint = "ble|$companyId|$appleType|${payload?.size ?: -1}|${svc.joinToString(",")}|${e.name ?: ""}"
     }
 
-    fun wifi(e: Emitter, ssid: String?, bssid: String, freq: Int, caps: String) {
+    /**
+     * What the rest of one Wi-Fi scan says about the infrastructure around: SSIDs that a router with a registered
+     * (globally administered) address also broadcasts, and the middle bytes of those registered addresses.
+     * Routers give their guest, mesh and hidden backhaul networks extra addresses derived from their own by setting the
+     * locally-administered bit, so a random-looking address that shares those bytes belongs to a router, not a phone.
+     */
+    class WifiScene(val infraSsids: Set<String>, val infraCores: Set<String>) {
+        companion object {
+            fun of(results: List<Pair<String?, String>>): WifiScene {
+                val ssids = HashSet<String>()
+                val cores = HashSet<String>()
+                for ((ssid, bssid) in results) {
+                    if (isRandomMac(bssid)) continue
+                    clean(ssid).takeIf { it.isNotEmpty() }?.let(ssids::add)
+                    core(bssid)?.let(cores::add)
+                }
+                return WifiScene(ssids, cores)
+            }
+        }
+    }
+
+    /** Bytes 2–5 of a MAC: what a router's derived addresses keep from its own. */
+    fun core(mac: String): String? = mac.lowercase().takeIf { it.length >= 14 }?.substring(3, 14)
+
+    private fun clean(ssid: String?): String {
         val s = ssid?.trim()?.removeSurrounding("\"").orEmpty()
-        e.name = if (s.isEmpty() || s == "<unknown ssid>") null else s
+        return if (s == "<unknown ssid>") "" else s
+    }
+
+    fun wifi(e: Emitter, ssid: String?, bssid: String, freq: Int, caps: String, scene: WifiScene) {
+        val s = clean(ssid)
+        e.name = s.ifEmpty { null }
         e.vendor = Vendors.oui(bssid) ?: if (isRandomMac(bssid)) "임의 주소(무작위 MAC)" else null
         e.channel = when {
             freq in 2400..2500 -> "2.4GHz"
@@ -136,12 +169,19 @@ object Classifier {
             else -> "${freq}MHz"
         }
         val lower = s.lowercase()
+        val random = isRandomMac(bssid)
+        val routerSibling = random && core(bssid)?.let { it in scene.infraCores } == true
         val (kind, detail) = when {
+            routerSibling && s.isEmpty() -> Kind.AP to "공유기의 숨김 보조 망 (메시 연결 등)"
             s.isEmpty() -> Kind.HIDDEN to "이름을 숨긴 네트워크"
+            s.startsWith("DIRECT-") && printerTokens.any { lower.contains(it) } -> Kind.AP to "프린터 Wi-Fi Direct"
             s.startsWith("DIRECT-") -> Kind.DIRECT to "Wi-Fi Direct (카메라·폰 직접 연결)"
             cameraTokens.any { lower.contains(it) } -> Kind.CAMERA_AP to "카메라 기본 네트워크 이름과 비슷함"
             hotspotTokens.any { lower.contains(it) } -> Kind.HOTSPOT to "휴대폰 핫스팟 이름 형태"
-            isRandomMac(bssid) && !caps.contains("EAP") -> Kind.HOTSPOT to "무작위 주소를 쓰는 AP (휴대폰 핫스팟일 가능성)"
+            routerSibling -> Kind.AP to "공유기의 보조 망 (게스트·메시 등)"
+            random && s in scene.infraSsids -> Kind.AP to "같은 이름을 쓰는 공유기가 있음"
+            random && caps.contains("EAP") -> Kind.AP to "기업용 인증 AP"
+            random -> Kind.HOTSPOT_MAYBE to "무작위 주소를 쓰는 AP (핫스팟일 수도, 공유기일 수도)"
             else -> Kind.AP to (if (caps.contains("WPA") || caps.contains("RSN")) "암호화된 AP" else "개방형 AP")
         }
         e.kind = kind
@@ -166,6 +206,7 @@ object Classifier {
     }
 
     private val cameraTokens = listOf("hdwificam", "v380", "lookcam", "wificam", "ipcam", "spycam", "cam_", "cam-", "camera", "mvcam", "dashcam")
+    private val printerTokens = listOf("hp", "epson", "canon", "brother", "printer", "laserjet", "officejet", "deskjet", "xerox", "lexmark", "ricoh", "kyocera", "sindoh", "fuji")
     private val hotspotTokens = listOf("iphone", "galaxy", "androidap", "android", "hotspot", "핫스팟", "phone", "pixel", "redmi", "xiaomi")
 
     private fun byName(name: String?): Pair<Kind, String>? {
@@ -197,5 +238,19 @@ object Classifier {
             i += 2 + (p[i + 1].toInt() and 0xFF)
         }
         return out
+    }
+
+    /**
+     * Why a signal could be AI glasses, or null. Connected glasses often stop advertising under their maker's name,
+     * so after a baseline anything new that is not clearly a phone, computer, router or tag is kept as a lower-tier lead.
+     */
+    fun glassesLead(e: Emitter, hasBaseline: Boolean): String? = when {
+        e.kind == Kind.GLASSES -> "확실도 높음 · ${e.detail.ifEmpty { "스마트 안경 신호" }}"
+        !hasBaseline || !e.isNew || e.radio == Radio.WIFI -> null
+        e.kind == Kind.WEARABLE -> "확실도 중간 · 새로 나타난 웨어러블"
+        e.kind == Kind.AUDIO -> "확실도 중간 · 새로 나타난 오디오 기기 (안경도 오디오로 보일 수 있음)"
+        e.kind == Kind.OTHER && e.name == null -> "확실도 낮음 · 이름 없는 새 블루투스 기기"
+        e.kind == Kind.OTHER -> "확실도 낮음 · 종류를 모르는 새 블루투스 기기"
+        else -> null
     }
 }

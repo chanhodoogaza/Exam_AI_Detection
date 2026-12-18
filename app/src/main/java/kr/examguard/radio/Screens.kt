@@ -249,7 +249,9 @@ private fun Warnings(app: AppController, goSetup: () -> Unit) {
         if (app.bluetoothOn && !app.bleRunning) add("BLE 스캔이 멈췄습니다" + if (app.bleError != 0) " (오류 ${app.bleError})" else "")
     }
     if (issues.isEmpty()) return
-    Panel(Modifier.fillMaxWidth().clickable(onClick = goSetup), color = C.AmberLight, border = C.Amber) {
+    val blind = app.blindReason != null
+    Panel(Modifier.fillMaxWidth().clickable(onClick = goSetup), color = if (blind) C.RedLight else C.AmberLight, border = if (blind) C.Red else C.Amber) {
+        if (blind) Text("지금은 의심 신호가 있어도 경보가 울리지 않습니다", color = C.Red, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
         issues.forEach { Text("• $it", color = C.Ink, fontSize = 14.sp) }
         Text("준비 탭에서 고치기 →", color = C.OrangeDark, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
     }
@@ -258,6 +260,7 @@ private fun Warnings(app: AppController, goSetup: () -> Unit) {
 @Composable
 private fun StatusLight(app: AppController, now: Long, flagged: Int, goSetup: () -> Unit) {
     val look = when {
+        app.blindReason != null -> Look("감시 멈춤", if (!app.bluetoothOn) "블루투스를 켜 주세요" else "위치를 켜 주세요", C.Red, C.RedLight)
         app.recording -> Look("기록 중", "${((app.recEnd - now) / 1000).coerceAtLeast(0)}초 남음", C.Orange, C.OrangeLight)
         app.baseline == null -> Look("기준선 필요", "준비 탭에서 시작", C.Gray, C.Sand)
         app.overall == Level.ALERT -> Look("경보", "의심 신호 ${flagged}개", C.Red, C.RedLight)
@@ -266,7 +269,7 @@ private fun StatusLight(app: AppController, now: Long, flagged: Int, goSetup: ()
     }
     Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.size(220.dp).clip(CircleShape).background(look.light)
-            .clickable(enabled = app.baseline == null && !app.recording, onClick = goSetup), contentAlignment = Alignment.Center) {
+            .clickable(enabled = app.blindReason != null || (app.baseline == null && !app.recording), onClick = goSetup), contentAlignment = Alignment.Center) {
             if (app.recording) {
                 val p = ((now - app.recStart).toFloat() / (app.recEnd - app.recStart).coerceAtLeast(1)).coerceIn(0f, 1f)
                 CircularProgressIndicator(progress = { p }, modifier = Modifier.size(214.dp), color = C.Orange, trackColor = C.Sand, strokeWidth = 10.dp)
@@ -320,17 +323,19 @@ private fun FlagCard(app: AppController, e: Emitter, onLocate: (String) -> Unit)
 
 // ---- 신호 목록 ---------------------------------------------------------------------------------------------
 
-private enum class Filter(val label: String) { ALL("전체"), NEW("새 신호"), BLE("BLE"), WIFI("Wi-Fi"), BT("BT 클래식") }
+private enum class Filter(val label: String) { ALL("전체"), NEW("새 신호"), GLASSES("AI 안경 후보"), BLE("BLE"), WIFI("Wi-Fi"), BT("BT 클래식") }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SignalsScreen(app: AppController, onLocate: (String) -> Unit) {
     app.tick
     var filter by rememberSaveable { mutableStateOf(Filter.ALL) }
+    val hasBaseline = app.baseline != null && !app.recording
     val list = app.emitters.values.filter {
         when (filter) {
             Filter.ALL -> true
             Filter.NEW -> it.isNew
+            Filter.GLASSES -> Classifier.glassesLead(it, hasBaseline) != null
             Filter.BLE -> it.radio == Radio.BLE
             Filter.WIFI -> it.radio == Radio.WIFI
             Filter.BT -> it.radio == Radio.BT
@@ -359,13 +364,23 @@ private fun SignalsScreen(app: AppController, onLocate: (String) -> Unit) {
                 }
             }
         }
+        if (filter == Filter.GLASSES) {
+            item {
+                Panel(Modifier.fillMaxWidth(), color = C.OrangeXL, border = C.OrangeLight) {
+                    Text("AI 안경은 폰과 연결된 동안 거의 신호를 내지 않을 수 있습니다. 여기 없다고 안경이 없다는 뜻은 아닙니다.", fontSize = 13.sp)
+                    if (!hasBaseline) Text("기준선을 잡으면 이름 없는 새 블루투스 기기도 후보로 보여 줍니다. 지금은 제조사로 확인된 신호만 보입니다.", color = C.Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+        }
         if (list.isEmpty()) item { Text("해당하는 신호가 없습니다.", color = C.Muted) }
-        items(list, key = { it.key }) { e -> SignalRow(e) { onLocate(e.key) } }
+        items(list, key = { it.key }) { e ->
+            SignalRow(e, lead = if (filter == Filter.GLASSES) Classifier.glassesLead(e, hasBaseline) else null) { onLocate(e.key) }
+        }
     }
 }
 
 @Composable
-private fun SignalRow(e: Emitter, onClick: () -> Unit) {
+private fun SignalRow(e: Emitter, lead: String? = null, onClick: () -> Unit) {
     val dot = if (e.level != Level.NONE) levelColor(e.level) else if (e.isNew) C.Orange else C.Gray
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (e.isNew) C.OrangeXL else C.Cream)
         .border(1.dp, if (e.isNew) C.OrangeLight else C.Line, RoundedCornerShape(14.dp))
@@ -380,6 +395,7 @@ private fun SignalRow(e: Emitter, onClick: () -> Unit) {
             Text("${e.radio.label} · ${e.kind.label}", fontSize = 12.sp, color = C.Ink2, maxLines = 1)
             val extra = listOfNotNull(e.vendor?.takeIf { it != e.label }, e.detail.takeIf { it.isNotEmpty() }).joinToString(" · ")
             if (extra.isNotEmpty()) Text(extra, fontSize = 11.sp, color = C.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (lead != null) Text(lead, fontSize = 12.sp, color = C.OrangeDark, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End) {

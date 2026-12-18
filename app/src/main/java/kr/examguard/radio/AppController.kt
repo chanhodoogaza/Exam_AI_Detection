@@ -123,6 +123,7 @@ class AppController(context: Context) {
                     if (classicDiscovery && now - lastDisc > 60_000) { engine.startDiscovery(); lastDisc = now }
                     engine.maintain(now)
                 }
+                watchRadios(now)
                 if (recording && now >= recEnd) finishBaseline(now)
                 prune(now)
                 evaluate(now)
@@ -155,11 +156,12 @@ class AppController(context: Context) {
     private fun onWifi(list: List<android.net.wifi.ScanResult>) {
         val now = System.currentTimeMillis()
         val bootUs = SystemClock.elapsedRealtime() * 1000
-        for (r in list) {
-            val bssid = r.BSSID ?: continue
-            if (bootUs - r.timestamp > 60_000_000L) continue // a cached result, not heard now
+        val fresh = list.filter { it.BSSID != null && bootUs - it.timestamp <= 60_000_000L } // older ones are cached, not heard now
+        val scene = Classifier.WifiScene.of(fresh.map { it.SSID to it.BSSID })
+        for (r in fresh) {
+            val bssid = r.BSSID
             val e = emitters.getOrPut("W:$bssid") { Emitter("W:$bssid", Radio.WIFI, bssid, now) }
-            Classifier.wifi(e, r.SSID, bssid, r.frequency, r.capabilities ?: "")
+            Classifier.wifi(e, r.SSID, bssid, r.frequency, r.capabilities ?: "", scene)
             e.update(r.level, now)
             record(e)
         }
@@ -188,6 +190,31 @@ class AppController(context: Context) {
             }
             if (now - e.lastSeen > ttl) it.remove()
         }
+    }
+
+    // ---- blind spots ----------------------------------------------------------------------------------
+
+    /** Why the app cannot hear Bluetooth right now, or null. With Bluetooth or location off it stays silent, which looks like "all clear". */
+    val blindReason: String?
+        get() = when {
+            essentialMissing -> null
+            !bluetoothOn -> "블루투스가 꺼져 있어 BLE·블루투스 감시가 멈췄습니다"
+            !locationOn -> "위치가 꺼져 있어 스캔 결과가 오지 않습니다"
+            else -> null
+        }
+
+    private var lastBlind: String? = null
+
+    private fun watchRadios(now: Long) {
+        val reason = blindReason
+        if (reason == lastBlind) return
+        if (reason != null) {
+            events.add(0, Event(now, Level.ALERT, "감시 멈춤: $reason", null, null, emptyList(), null, null))
+            if (baseline != null) vibrate()
+        } else if (lastBlind != null) {
+            events.add(0, Event(now, Level.NONE, "감시 다시 시작", null, null, emptyList(), null, null))
+        }
+        lastBlind = reason
     }
 
     // ---- baseline --------------------------------------------------------------------------------------
@@ -250,6 +277,7 @@ class AppController(context: Context) {
                         e.isNew = true
                         if (e.kind.phoneClass) { score += 60; reasons += "R1 폰 계열 신호" }
                         if (e.radio == Radio.WIFI && e.kind in wifiSuspect) { score += 60; reasons += "R2 새 핫스팟·직접 연결 망" }
+                        if (e.kind == Kind.HOTSPOT_MAYBE) { score += 40; reasons += "R2 새 Wi-Fi (핫스팟인지 불확실)" }
                         if (e.radio == Radio.BT) { score += 40; reasons += "R5 새 블루투스 클래식 기기" }
                         if (e.kind == Kind.GLASSES) { score += 40; reasons += "스마트 안경 제조사 신호" }
                         if (e.kind == Kind.MIC_VIDEO || e.kind == Kind.AUDIO) { score += 20; reasons += "무선 오디오·영상 장비" }
